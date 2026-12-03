@@ -10,8 +10,9 @@ import { locale, t, tn } from '../i18n';
 
 export type Slot = 'morning' | 'evening';
 /** What a player can switch off, one by one. */
-export type NudgeKind = 'plan' | 'evening' | 'comeback' | 'party' | 'deadline';
-export const NUDGE_KINDS: NudgeKind[] = ['plan', 'evening', 'comeback', 'party', 'deadline'];
+export type NudgeKind = 'plan' | 'evening' | 'comeback' | 'party' | 'deadline' | 'timesup' | 'remind';
+// deadline: warnings before a deadline; timesup: "time's up" when it runs out; remind: "remind me at"
+export const NUDGE_KINDS: NudgeKind[] = ['plan', 'evening', 'comeback', 'party', 'deadline', 'timesup', 'remind'];
 
 export interface PushPrefs {
   /** Local hours the morning and evening reminders go out (0-23). */

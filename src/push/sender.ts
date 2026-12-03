@@ -22,6 +22,11 @@ import {
   type PushPrefs,
 } from './nudges';
 
+/** Which switch in Options › Reminders an alarm answers to, from its key ("warn:…", "missed:…", "remind:…"). */
+export function alarmKind(key: string): NudgeKind {
+  return key.startsWith('remind:') ? 'remind' : key.startsWith('missed:') ? 'timesup' : 'deadline';
+}
+
 export interface SubRow {
   endpoint: string;
   user_id: string;
@@ -343,7 +348,7 @@ export async function runAlarms(opts: {
       for (const sub of subs) {
         if (sub.user_id !== alarm.user_id || dropped.has(sub.endpoint) || !PUSH_ENDPOINT.test(sub.endpoint)) continue;
         const prefs = sanitizePrefs(sub.prefs);
-        if (prefs.off.includes('deadline')) continue;
+        if (prefs.off.includes(alarmKind(alarm.key))) continue;
         stats.due++;
         if (peek) continue;
         setLang(prefs.lang ?? 'en'); // marks the message with the player's language

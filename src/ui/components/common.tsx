@@ -44,7 +44,15 @@ export function useNow(intervalMs = 30000): number {
   const [n, setN] = useState(Date.now());
   useEffect(() => {
     const id = setInterval(() => setN(Date.now()), intervalMs);
-    return () => clearInterval(id);
+    // timers sleep with the phone: catch up the moment the app is back on screen
+    const wake = () => document.visibilityState === 'visible' && setN(Date.now());
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('focus', wake);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', wake);
+      window.removeEventListener('focus', wake);
+    };
   }, [intervalMs]);
   return n;
 }

@@ -757,6 +757,15 @@ canvas.px {
 .hero-bar canvas {
   display: block;
 }
+/* the Timed view: when each quest is up, above its row */
+.timed-when {
+  padding: 6px 12px 0;
+  font-size: 13px;
+  opacity: 0.85;
+}
+.timed-entry + .timed-entry {
+  border-top: 1px dashed rgba(255, 255, 255, 0.12);
+}
 /* when a quest was last done, under its title */
 .last-done {
   opacity: 0.75;

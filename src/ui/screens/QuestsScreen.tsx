@@ -12,7 +12,8 @@ import {
 } from '@dnd-kit/core';
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useStore, listTasks, visibleLists, LIST_TYPE_INFO, TODAY_ID, ALL_ID } from '../../state/store';
+import { useStore, listTasks, visibleLists, LIST_TYPE_INFO, TODAY_ID, ALL_ID, TIMED_ID } from '../../state/store';
+import { timedQuests } from '../../state/timed';
 import { isActiveToday, isDone, msUntilReset, fmtDuration, repeatLabel, todayKey, lastDoneAt } from '../../core/time';
 import { DIFFICULTY } from '../../game/progression';
 import { iconFor } from '../../pixel/iconGen';
@@ -28,7 +29,7 @@ import { InstallCard } from '../components/InstallGuide';
 import { TipNudge } from '../components/Support';
 import { WARN_MS, deadlineIsMine, hasLimit, leftLabel, stakesOf, timeLeft, windowOf } from '../../game/deadlines';
 import { todaySections } from '../../state/today';
-import { SNOOZE_REMINDER_MS, datedReminders, hasReminders, pastDeadline, reminderState, reminderTimes } from '../../game/reminders';
+import { SNOOZE_REMINDER_MS, datedReminders, hasReminders, reminderState, reminderTimes } from '../../game/reminders';
 import BossBar from '../components/BossBar';
 import PartyStrip from '../components/PartyStrip';
 import { PushInvite } from '../components/Reminders';
@@ -47,6 +48,7 @@ export default function QuestsScreen() {
   const [editList, setEditList] = useState(false);
 
   if (s.activeListId === TODAY_ID) return <TodayView now={now} wide={wide} onEdit={setEditTask} editTask={editTask} closeEdit={() => setEditTask(null)} />;
+  if (s.activeListId === TIMED_ID) return <TimedView now={now} wide={wide} onEdit={setEditTask} editTask={editTask} closeEdit={() => setEditTask(null)} />;
   if (s.activeListId === ALL_ID) return <EverythingView now={now} wide={wide} onEdit={setEditTask} editTask={editTask} closeEdit={() => setEditTask(null)} />;
 
   const chosen = s.activeListId ? s.lists[s.activeListId] : undefined;
@@ -168,6 +170,71 @@ function TodayView({ now, wide, onEdit, editTask, closeEdit }: { now: number; wi
       {section(t('Daily routine'), routine)}
       {section(t('This week'), week)}
       {section(t('Slain today ({n})', { n: doneToday.length }), doneToday, true)}
+      {editTask && <TaskEditSheet taskId={editTask} onClose={closeEdit} />}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Timed
+
+/** Every open quest with a clock on it, soonest first: what is late on top, then by day. */
+function TimedView({ now, wide, onEdit, editTask, closeEdit }: { now: number; wide: boolean; onEdit: (id: string) => void; editTask: string | null; closeEdit: () => void }) {
+  const s = useStore(useShallow(listState));
+  const cfg = s.settings;
+  const entries = timedQuests(s.lists, s.tasks, now, cfg);
+  const today = todayKey(now, cfg);
+  const tomorrow = todayKey(new Date(new Date(now).setDate(new Date(now).getDate() + 1)).getTime(), cfg);
+  const groups: { label: string; items: typeof entries }[] = [];
+  for (const e of entries) {
+    const day = todayKey(e.at, cfg);
+    const label = e.late
+      ? t('Time is up')
+      : day === today
+        ? t('Today')
+        : day === tomorrow
+          ? t('Tomorrow')
+          : new Date(e.at).toLocaleDateString(locale(), { weekday: 'long', month: 'short', day: 'numeric' });
+    const g = groups[groups.length - 1];
+    if (g && g.label === label) g.items.push(e);
+    else groups.push({ label, items: [e] });
+  }
+  const when = (e: (typeof entries)[number]) => {
+    // a time on another day than today carries its day (the "Time is up" group mixes days)
+    const clock = new Date(e.at).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' });
+    const time = e.late && todayKey(e.at, cfg) !== today ? `${new Date(e.at).toLocaleDateString(locale(), { weekday: 'short', month: 'short', day: 'numeric' })}, ${clock}` : clock;
+    if (e.kind === 'reminder') return e.late ? t('🔔 reminder is up') : t('🔔 reminder at {time}', { time });
+    return e.late ? t('⏳ was due {time}', { time }) : e.kind === 'by' ? t('⏳ done by {time}', { time }) : t('⏳ due {time}', { time });
+  };
+  return (
+    <div className="scroll" style={themeStyle('castle')}>
+      <BossBar />
+      <SceneBanner theme="castle" height={wide ? 56 : 52} scale={wide ? 3 : 2}>
+        <div className="banner-info">
+          <div className="win banner-title">
+            {t('Timed')}
+            <div className="banner-sub">{t('soonest first')}</div>
+          </div>
+          <div className="win banner-progress">{t('{n} open', { n: entries.length })}</div>
+        </div>
+      </SceneBanner>
+      {entries.length === 0 && (
+        <div className="win tasks">
+          <div className="empty">{t('No deadlines, "done by" times or reminders. Give a quest a due date and it shows up here.')}</div>
+        </div>
+      )}
+      {groups.map((g) => (
+        <div key={g.label}>
+          <div className="section-label">{g.label}</div>
+          <div className="win tasks">
+            {g.items.map((e) => (
+              <div key={e.task.id} className="timed-entry">
+                <div className={`timed-when ${e.late ? 'overdue' : ''}`}>{when(e)}</div>
+                <TaskRow task={e.task} done={false} onEdit={onEdit} showList />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
       {editTask && <TaskEditSheet taskId={editTask} onClose={closeEdit} />}
     </div>
   );
@@ -405,7 +472,7 @@ const TaskRowBody = memo(function TaskRowBody({ task, done, inactive, showList }
                 <span>{t('Due {date}', { date: task.due })}</span>
               ))}
             {stakes && !done && <StakesChip stakes={stakes} />}
-            {(reminderTimes(task).length > 0 || datedReminders(task, cfg).length > 0 || pastDeadline(task, Date.now(), cfg)) && !done && <ReminderChip task={task} />}
+            {(hasReminders(task, cfg) || (task.repeat.kind === 'none' && (!!task.deadline || !!task.due))) && !done && <ReminderChip task={task} />}
             {timed && <TimeLeft task={task} />}
             {!done && !!task.misses && <span className="overdue">{t('missed {n}×', { n: task.misses })}</span>}
             {task.notes && <span>✎</span>}
@@ -430,6 +497,8 @@ function ReminderChip({ task }: { task: Task }) {
     ...reminderTimes(task).map((ms) => new Date(2000, 0, 1, 0, 0, 0, ms).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })),
     ...datedReminders(task, cfg).map((at) => new Date(at).toLocaleString(locale(), { weekday: 'short', hour: 'numeric', minute: '2-digit' })),
   ];
+  // (re-checked on its own clock: the row around it only redraws when the quest changes)
+  if (!times.length && reminder !== 'due') return null;
   return (
     <>
       {times.length > 0 && (

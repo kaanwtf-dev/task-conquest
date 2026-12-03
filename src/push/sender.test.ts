@@ -328,3 +328,13 @@ describe('deadline alarms', () => {
     expect(alarms.map((a) => a.key)).toEqual(['Two']);
   });
 });
+
+import { alarmKind } from './sender';
+describe('which switch an alarm answers to', () => {
+  it('by its key', () => {
+    expect(alarmKind('remind:t@1')).toBe('remind');
+    expect(alarmKind('missed:t@1')).toBe('timesup');
+    expect(alarmKind('missed:@1')).toBe('timesup');
+    expect(alarmKind('warn:t@1')).toBe('deadline');
+  });
+});

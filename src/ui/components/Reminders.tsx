@@ -32,7 +32,9 @@ const KIND_LABEL: Record<NudgeKind, string> = {
   evening: tk('streak saver'),
   party: tk('party news'),
   comeback: tk('miss-you'),
-  deadline: tk('deadlines'),
+  deadline: tk('deadline warnings'),
+  timesup: tk("time's up"),
+  remind: tk('remind me at'),
 };
 const MORNING = [7, 8, 9, 10];
 const EVENING = [18, 19, 20, 21, 22];

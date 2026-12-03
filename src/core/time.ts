@@ -105,7 +105,8 @@ export function msUntilReset(repeat: Repeat, now: number, cfg: TimeCfg): number 
     default:
       return null;
   }
-  return next.getTime() + cfg.dayStartHour * 3600000 - now;
+  // at the day start by the clock on the wall (a day is not always 24 hours)
+  return new Date(next.getFullYear(), next.getMonth(), next.getDate(), cfg.dayStartHour).getTime() - now;
 }
 
 export function fmtDuration(ms: number): string {

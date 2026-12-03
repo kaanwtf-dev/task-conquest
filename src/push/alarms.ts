@@ -169,11 +169,13 @@ export function alarmsFor(state: NudgeState, now: number, cfg: TimeCfg, prefs: P
   if (!state.hero) return [];
   const notes: Note[] = [];
   const out: Alarm[] = [];
+  // the kinds the player switched off in Options › Reminders
+  const off = new Set(prefs.off ?? []);
   for (const task of Object.values(state.tasks)) {
     const l = state.lists[task.listId];
     if (task.deleted || !l || l.deleted || l.type === 'supply' || !deadlineIsMine(task, l, state.hero.name, state.accountId)) continue;
     // "remind me at": a nudge at the time the player chose, night or not (no deadline, nothing at stake)
-    for (const at of upcomingReminders(task, now, now + ALARM_DAYS * DAY, cfg)) {
+    for (const at of off.has('remind') ? [] : upcomingReminders(task, now, now + ALARM_DAYS * DAY, cfg)) {
       const name = clip(task.title, 60);
       out.push({ key: `remind:${task.id}@${at}`, at, tag: `remind-${task.id}`, title: t('🔔 Time for: {name}', { name }), body: t('Tap to open it and tick it off.') });
     }
@@ -189,8 +191,8 @@ export function alarmsFor(state: NudgeState, now: number, cfg: TimeCfg, prefs: P
       if (!stakes && !timed) continue;
       const warnAt = awake(w.end - WARN_MS, prefs);
       // (planned a little into the past too, like time's up: the cloud ignores alarms already gone by)
-      if (warnAt > now - RECENT_MS && w.end - warnAt >= MIN_WARNING_MS) notes.push({ kind: 'warn', task, end: w.end, at: warnAt, stakes });
-      notes.push({ kind: 'missed', task, end: w.end, at: w.end, stakes, counted });
+      if (!off.has('deadline') && warnAt > now - RECENT_MS && w.end - warnAt >= MIN_WARNING_MS) notes.push({ kind: 'warn', task, end: w.end, at: warnAt, stakes });
+      if (!off.has('timesup')) notes.push({ kind: 'missed', task, end: w.end, at: w.end, stakes, counted });
     }
   }
   const groups = new Map<string, Note[]>();

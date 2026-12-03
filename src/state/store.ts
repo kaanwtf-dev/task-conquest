@@ -35,6 +35,8 @@ export type Tab = 'quests' | 'hero' | 'shop' | 'party' | 'settings';
 export const TODAY_ID = '__today';
 /** The view with every list on one screen. */
 export const ALL_ID = '__all';
+/** The "Timed" pseudo-list: every quest with a clock on it, soonest first. */
+export const TIMED_ID = '__timed';
 
 export const DEFAULT_SETTINGS: Settings = {
   // players who asked their device for less motion start with battle animations off (they can turn them on)

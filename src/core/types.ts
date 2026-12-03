@@ -257,7 +257,7 @@ export interface Settings {
   /** Reward pop-ups stay until cleared (default), or hide by themselves after a few seconds. */
   popups?: 'stay' | 'auto';
   /** Reminder notifications: when they go out and which kinds are off (on/off is the device's subscription). */
-  push?: { morningHour: number; eveningHour: number; off: ('plan' | 'evening' | 'comeback' | 'party' | 'deadline')[] };
+  push?: { morningHour: number; eveningHour: number; off: ('plan' | 'evening' | 'comeback' | 'party' | 'deadline' | 'timesup' | 'remind')[] };
   /** When the in-app "want reminders?" card was last answered with Not now (or the system prompt refused). */
   pushAskedAt?: number;
   /** when "back up your save" was last put off (this device) */

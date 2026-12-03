@@ -2,7 +2,8 @@
 import { useMemo, useState } from 'react';
 import { titleLabel } from '../../game/achievements';
 import { useShallow } from 'zustand/react/shallow';
-import { useStore, visibleLists, listTasks, TODAY_ID, ALL_ID, type Tab } from '../../state/store';
+import { useStore, visibleLists, listTasks, TODAY_ID, ALL_ID, TIMED_ID, type Tab } from '../../state/store';
+import { timedQuests } from '../../state/timed';
 import { useAttention } from '../../state/attention';
 import { todaySections, todayRemaining } from '../../state/today';
 import { heroGold, heroLevel, levelTitle } from '../../game/progression';
@@ -130,6 +131,18 @@ function EverythingItem({ className, active, onPick }: { className: string; acti
   );
 }
 
+function TimedItem({ className, active, onPick }: { className: string; active: boolean; onPick: () => void }) {
+  const now = useNow(60_000);
+  const n = useStore((s) => timedQuests(s.lists, s.tasks, now, s.settings).filter((e) => e.late).length);
+  return (
+    <button className={`${className} ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined} style={{ ['--chip' as string]: '#8a5a1a' }} onClick={onPick}>
+      <PxImg src={iconFor('', '⏳')} size={className === 'chip' ? 24 : 26} />
+      <span>{t('Timed')}</span>
+      {n > 0 && <span className="count">{n}</span>}
+    </button>
+  );
+}
+
 function TodayItem({ className, active, onPick }: { className: string; active: boolean; onPick: () => void }) {
   const n = useTodayCount();
   return (
@@ -163,6 +176,7 @@ export function ListChips({ onNew }: { onNew: () => void }) {
           <div className="win-title">{t('Your lists')}</div>
           <div className="all-lists">
             <TodayItem className="all-item" active={s.activeListId === TODAY_ID} onPick={() => pick(TODAY_ID)} />
+            <TimedItem className="all-item" active={s.activeListId === TIMED_ID} onPick={() => pick(TIMED_ID)} />
             <EverythingItem className="all-item" active={s.activeListId === ALL_ID} onPick={() => pick(ALL_ID)} />
             {lists.map((l) => (
               <ChipItem key={l.id} l={l} className="all-item" active={l.id === s.activeListId} onPick={() => pick(l.id)} />
@@ -181,6 +195,7 @@ export function ListChips({ onNew }: { onNew: () => void }) {
         </Sheet>
       )}
       <TodayItem className="chip" active={s.activeListId === TODAY_ID} onPick={() => (sfx.tick(), s.setActiveList(TODAY_ID))} />
+      <TimedItem className="chip" active={s.activeListId === TIMED_ID} onPick={() => (sfx.tick(), s.setActiveList(TIMED_ID))} />
       {lists.map((l) => (
         <ChipItem key={l.id} l={l} className="chip" active={l.id === s.activeListId} onPick={() => (sfx.tick(), s.setActiveList(l.id))} />
       ))}
@@ -206,6 +221,7 @@ export function Sidebar({ onNew }: { onNew: () => void }) {
       <div className="side-head">{t('Quest Lists')}</div>
       <div className="side-nav">
         <TodayItem className="side-item" active={s.tab === 'quests' && s.activeListId === TODAY_ID} onPick={() => (sfx.tick(), s.setActiveList(TODAY_ID))} />
+        <TimedItem className="side-item" active={s.tab === 'quests' && s.activeListId === TIMED_ID} onPick={() => (sfx.tick(), s.setActiveList(TIMED_ID))} />
         <EverythingItem className="side-item" active={s.tab === 'quests' && s.activeListId === ALL_ID} onPick={() => (sfx.tick(), s.setActiveList(ALL_ID))} />
         {lists.map((l) => (
           <ChipItem

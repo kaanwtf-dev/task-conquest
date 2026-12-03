@@ -87,7 +87,11 @@ export function upcomingReminders(task: Task, now: number, until: number, cfg: T
   if (task.deleted || !hasReminders(task, cfg)) return [];
   if (task.repeat.kind === 'none' && task.doneFor) return [];
   const out: number[] = datedReminders(task, cfg).filter((at) => at > now && at < until);
-  for (let probe = now; probe < until + DAY; probe += DAY) {
+  // one logical day at a time (a day is not always 24 hours, so not in 24-hour steps)
+  const first = logicalDate(now, cfg);
+  for (let i = 0; ; i++) {
+    const probe = Math.max(now, new Date(first.getFullYear(), first.getMonth(), first.getDate() + i, cfg.dayStartHour, 30).getTime());
+    if (probe >= until + DAY) break;
     if (!askedOn(task, probe, cfg) || isDone(task, probe, cfg)) continue;
     for (const at of remindersOn(task, probe, cfg)) if (at > now && at < until && !out.includes(at)) out.push(at);
   }

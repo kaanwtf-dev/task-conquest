@@ -15,6 +15,19 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '2.9',
+    date: '2026-12-03',
+    title: tk('Timed quests, switches and fixes'),
+    items: [
+      tk('New “⏳ Timed” list: every quest with a deadline, a “done by” time or a reminder, soonest first. What is late sits on top.'),
+      tk('Options › Reminders: switch deadline warnings, “time\'s up” and “remind me at” notifications on or off, each on its own.'),
+      tk('Fixed: switching off deadline notifications did nothing, and on the server it also silenced your reminders.'),
+      tk('Fixed: countdowns showed an old time for a while after unlocking the phone.'),
+      tk('Fixed: on the days the clocks change, “resets in” was an hour off and a reminder could skip a day.'),
+      tk('Fixed: when a deadline passed while the list was open, its “15 min later” button only showed up later.'),
+    ],
+  },
+  {
     version: '2.8',
     date: '2026-11-22',
     title: tk('When did I last do it?'),

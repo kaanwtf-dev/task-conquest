@@ -157,3 +157,19 @@ describe('notification alarms', () => {
     expect(keys([laundry], at(18, 9))).toEqual(['warn:Laundry@18 21:00', 'missed:Laundry@19 0:00']);
   });
 });
+
+describe('switches in Options › Reminders', () => {
+  const rent = task('Rent', 'Q', { repeat: { kind: 'none' }, deadline: at(15, 18), stakes: 'must' });
+  const mag = task('Mag', 'D', { remindAt: ['21:30'], stakes: 'none' });
+  const kinds = (p: PushPrefs) => alarmsFor(state([rent, mag]), at(15, 9), cfg, p).map((a) => a.key.split(':')[0]);
+  it('all on: warning, time is up and the reminder', () => {
+    expect(new Set(kinds(prefs()))).toEqual(new Set(['warn', 'missed', 'remind']));
+  });
+  it('each switch turns off only its own kind', () => {
+    expect(kinds(prefs({ off: ['deadline'] }))).not.toContain('warn');
+    expect(kinds(prefs({ off: ['deadline'] }))).toContain('remind');
+    expect(kinds(prefs({ off: ['timesup'] }))).not.toContain('missed');
+    expect(kinds(prefs({ off: ['remind'] }))).not.toContain('remind');
+    expect(kinds(prefs({ off: ['remind'] }))).toContain('warn');
+  });
+});
