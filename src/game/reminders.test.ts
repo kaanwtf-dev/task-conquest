@@ -89,3 +89,18 @@ describe('reminders before a deadline', () => {
     expect(reminderState({ ...plain, doneFor: 'once' }, when(22, 9), cfg)).toBe('none');
   });
 });
+
+describe('a dated reminder on a quest without a deadline', () => {
+  const when = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m).getTime(); // December 2026
+  const q = task({ repeat: { kind: 'none' }, remindAt: ['2026-12-05T20:00'] });
+  it('fires once, on that day, and waits on top until done', () => {
+    expect(upcomingReminders(q, when(4, 9), when(7, 9), cfg)).toEqual([when(5, 20)]);
+    expect(reminderState(q, when(5, 19), cfg)).toBe('later');
+    expect(reminderState(q, when(5, 20), cfg)).toBe('due');
+    expect(reminderState(q, when(6, 9), cfg)).toBe('due');
+    expect(reminderState({ ...q, doneFor: 'once' }, when(6, 9), cfg)).toBe('none');
+  });
+  it('never on a repeating quest (theirs are times of day)', () => {
+    expect(datedReminders(task({ remindAt: ['2026-12-05T20:00'] }), cfg)).toEqual([]);
+  });
+});

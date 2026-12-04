@@ -424,4 +424,9 @@ export const TR_COMPONENTS: Record<string, string> = {
   "Fixed: countdowns showed an old time for a while after unlocking the phone.": "Düzeltildi: telefonun kilidi açıldıktan sonra geri sayımlar bir süre eski saati gösteriyordu.",
   "Fixed: on the days the clocks change, “resets in” was an hour off and a reminder could skip a day.": "Düzeltildi: saatlerin değiştiği günlerde “sıfırlanmaya kalan” bir saat kayıyordu ve bir hatırlatıcı bir günü atlayabiliyordu.",
   "Fixed: when a deadline passed while the list was open, its “15 min later” button only showed up later.": "Düzeltildi: liste açıkken son tarih geçince “15 dk sonra” düğmesi ancak sonradan çıkıyordu.",
+  "Remind me on (a date and time, a notification)": "Bana hatırlat (tarih ve saat, bildirim)",
+  "Remind me at (a time of day, every time it is due)": "Bana hatırlat (günün bir saati, her yapılacağında)",
+  "A repeating quest takes a time of day": "Tekrarlanan görev için günün bir saatini seç",
+  "daily {time}": "her gün {time}",
+  "Fixed: a reminder on a one-off quest had only a time, so it came back every day. It now takes a date and time, and its chip shows the day.": "Düzeltildi: tek seferlik bir görevdeki hatırlatıcının yalnızca saati vardı, bu yüzden her gün tekrar geliyordu. Artık tarih ve saat alıyor, etiketi de günü gösteriyor.",
 };

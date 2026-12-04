@@ -21,6 +21,7 @@ export const RELEASES: Release[] = [
     items: [
       tk('New “⏳ Timed” list: every quest with a deadline, a “done by” time or a reminder, soonest first. What is late sits on top.'),
       tk('Options › Reminders: switch deadline warnings, “time\'s up” and “remind me at” notifications on or off, each on its own.'),
+      tk('Fixed: a reminder on a one-off quest had only a time, so it came back every day. It now takes a date and time, and its chip shows the day.'),
       tk('Fixed: switching off deadline notifications did nothing, and on the server it also silenced your reminders.'),
       tk('Fixed: countdowns showed an old time for a while after unlocking the phone.'),
       tk('Fixed: on the days the clocks change, “resets in” was an hour off and a reminder could skip a day.'),

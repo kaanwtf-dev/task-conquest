@@ -493,9 +493,15 @@ function ReminderChip({ task }: { task: Task }) {
   const update = useStore((s) => s.updateTask);
   const reminder = useReminder(task);
   const cfg = useStore((s) => s.settings);
+  const today = todayKey(Date.now(), cfg);
   const times = [
-    ...reminderTimes(task).map((ms) => new Date(2000, 0, 1, 0, 0, 0, ms).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })),
-    ...datedReminders(task, cfg).map((at) => new Date(at).toLocaleString(locale(), { weekday: 'short', hour: 'numeric', minute: '2-digit' })),
+    // a time of day comes back every day the quest is up: say so
+    ...reminderTimes(task).map((ms) => t('daily {time}', { time: new Date(2000, 0, 1, 0, 0, 0, ms).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' }) })),
+    // a date and time: with its day, unless it is today
+    ...datedReminders(task, cfg).map((at) => {
+      const time = new Date(at).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' });
+      return todayKey(at, cfg) === today ? time : `${new Date(at).toLocaleDateString(locale(), { weekday: 'short', month: 'short', day: 'numeric' })}, ${time}`;
+    }),
   ];
   // (re-checked on its own clock: the row around it only redraws when the quest changes)
   if (!times.length && reminder !== 'due') return null;

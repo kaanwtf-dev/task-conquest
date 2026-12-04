@@ -24,13 +24,13 @@ export function parseDated(v: string): number | null {
 }
 
 /**
- * The moments of the dated reminders of a one-off quest with a deadline: only ones before the deadline count
- * (soonest first). Repeating quests and quests without a deadline have none.
+ * The moments of the dated reminders of a one-off quest (soonest first); with a deadline, only the ones before
+ * it count. Repeating quests have none (theirs are times of day).
  */
 export function datedReminders(task: Task, cfg: TimeCfg): number[] {
   if (task.repeat.kind !== 'none' || !Array.isArray(task.remindAt)) return [];
-  const end = deadlineOf(task, cfg);
-  if (end === null) return [];
+  // with a deadline, only the ones before it count
+  const end = deadlineOf(task, cfg) ?? Infinity;
   return [...new Set(task.remindAt.map(parseDated).filter((x): x is number => x !== null && x < end))].sort((a, b) => a - b).slice(0, MAX_REMINDERS);
 }
 

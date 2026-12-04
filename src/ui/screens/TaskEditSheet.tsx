@@ -339,18 +339,28 @@ function RemindAt({ draft, patch }: { draft: Task; patch: (p: Partial<Task>) => 
   const cfg = useStore((s) => s.settings);
   const times = draft.remindAt ?? [];
   const set = (next: string[]) => patch({ remindAt: next.length ? next : undefined });
-  const end = draft.repeat.kind === 'none' ? deadlineOf(draft, cfg) : null;
-  const dated = end !== null;
-  // a first reminder a day before the deadline (or in an hour, when that is sooner)
+  const once = draft.repeat.kind === 'none';
+  const end = once ? deadlineOf(draft, cfg) : null;
+  // one-off quests: a date and time (it happens once); repeating ones: a time of day
+  const dated = once;
+  // a first reminder a day before the deadline (or in an hour, when that is sooner); no deadline: in an hour
   const suggest = () => {
     const hour = Math.ceil((Date.now() + 3600_000) / 900_000) * 900_000;
-    return localStamp(Math.max(hour, Math.min(end! - 86_400_000, end! - 3600_000)));
+    return localStamp(end === null ? hour : Math.max(hour, Math.min(end - 86_400_000, end - 3600_000)));
   };
   return (
-    <Field label={dated ? t('Remind me before the deadline (a notification)') : t('Remind me at (a notification, no deadline)')}>
+    <Field
+      label={
+        end !== null
+          ? t('Remind me before the deadline (a notification)')
+          : once
+            ? t('Remind me on (a date and time, a notification)')
+            : t('Remind me at (a time of day, every time it is due)')
+      }
+    >
       {times.map((v, i) => {
         const at = parseDated(v);
-        const bad = at !== null && (end === null || at >= end);
+        const bad = at !== null && (!once || (end !== null && at >= end));
         return (
           <span key={i} className="remind-time">
             <input
@@ -365,11 +375,11 @@ function RemindAt({ draft, patch }: { draft: Task; patch: (p: Partial<Task>) => 
             <button type="button" className="pill" aria-label={t('Remove reminder')} onClick={() => set(times.filter((_, j) => j !== i))}>
               ✕
             </button>
-            {bad && <span className="overdue small">{end === null ? t('Needs a deadline') : t('Must be before the deadline')}</span>}
+            {bad && <span className="overdue small">{!once ? t('A repeating quest takes a time of day') : t('Must be before the deadline')}</span>}
           </span>
         );
       })}
-      {times.length < MAX_REMINDERS && (dated ? end! > Date.now() : true) && (
+      {times.length < MAX_REMINDERS && (end === null || end > Date.now()) && (
         <button type="button" className="pill" onClick={() => set([...times, dated ? suggest() : times.length ? '21:30' : '09:00'])}>
           {times.length ? t('+ another time') : t('🔔 Add a reminder')}
         </button>
