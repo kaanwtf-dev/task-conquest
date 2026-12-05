@@ -429,4 +429,6 @@ export const TR_COMPONENTS: Record<string, string> = {
   "A repeating quest takes a time of day": "Tekrarlanan görev için günün bir saatini seç",
   "daily {time}": "her gün {time}",
   "Fixed: a reminder on a one-off quest had only a time, so it came back every day. It now takes a date and time, and its chip shows the day.": "Düzeltildi: tek seferlik bir görevdeki hatırlatıcının yalnızca saati vardı, bu yüzden her gün tekrar geliyordu. Artık tarih ve saat alıyor, etiketi de günü gösteriyor.",
+  "Today shows “every N days” quests when they are due": "Bugün, “her N günde” görevlerini zamanı gelince gösteriyor",
+  "An “every 14 days” quest no longer sits in Today for two weeks. It shows under “This week” once its last week starts, and in your routine on its last day.": "“Her 14 günde” bir görev artık iki hafta boyunca Bugün'de durmuyor. Son haftası başlayınca “Bu hafta” altında, son gününde de rutininde görünür.",
 };

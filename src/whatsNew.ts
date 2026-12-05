@@ -15,6 +15,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '2.10',
+    date: '2026-12-05',
+    title: tk('Today shows “every N days” quests when they are due'),
+    items: [
+      tk('An “every 14 days” quest no longer sits in Today for two weeks. It shows under “This week” once its last week starts, and in your routine on its last day.'),
+    ],
+  },
+  {
     version: '2.9',
     date: '2026-12-03',
     title: tk('Timed quests, switches and fixes'),
