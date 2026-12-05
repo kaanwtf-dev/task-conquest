@@ -757,6 +757,20 @@ canvas.px {
 .hero-bar canvas {
   display: block;
 }
+/* Options: the slim "Support Kaan" row that opens the tip & feedback box */
+.support-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
 /* the Timed view: when each quest is up, above its row */
 .timed-when {
   padding: 6px 12px 0;

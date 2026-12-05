@@ -15,6 +15,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '2.11',
+    date: '2026-12-05',
+    title: tk('Kinder tip reminders'),
+    items: [
+      tk('The tip card now only shows right after a boss falls, a level up or a 7-day streak, at most once a month, and never after a missed quest.'),
+      tk('Already tipped? Tap “I already tipped 💛” and the tip cards stop for good, on all your devices.'),
+      tk('Options: “💛 Support Kaan” now sits at the top as one slim row; tap it for tips and feedback.'),
+    ],
+  },
+  {
     version: '2.10',
     date: '2026-12-05',
     title: tk('Today shows “every N days” quests when they are due'),

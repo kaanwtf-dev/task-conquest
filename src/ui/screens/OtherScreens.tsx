@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { RemindersOption } from '../components/Reminders';
-import { SupportBox } from '../components/Support';
+import { SupportRow } from '../components/Support';
 import { InstallButton, useCanInstall } from '../components/InstallGuide';
 import { LANGS, detectLang, t } from '../../i18n';
 import { WhatsNewSheet } from '../components/WhatsNew';
@@ -21,6 +21,7 @@ export function SettingsScreen() {
   const [notes, setNotes] = useState(false);
   return (
     <div className="scroll">
+      <SupportRow />
       <div className="win" style={{ padding: 12 }}>
         <div className="win-title" style={{ marginBottom: 8 }}>{t('Options')}</div>
         <Opt label={t('Language')}>
@@ -134,7 +135,6 @@ export function SettingsScreen() {
           {notes && <WhatsNewSheet onClose={() => setNotes(false)} />}
         </Opt>
       </div>
-      <SupportBox />
       <div className="section-label">{t('Backup')}</div>
       <div className="win" style={{ padding: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button className="btn small" onClick={() => exportBackup(s.exportData())}>
