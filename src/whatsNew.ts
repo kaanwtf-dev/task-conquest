@@ -15,6 +15,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '2.12',
+    date: '2026-12-06',
+    title: tk('See your hero while you make it'),
+    items: [tk('Fixed: on phones, making a hero, the preview scrolled away while you picked skin, hair or class. It now stays pinned at the top, so every pick shows right away.')],
+  },
+  {
     version: '2.11',
     date: '2026-12-05',
     title: tk('Kinder tip reminders'),

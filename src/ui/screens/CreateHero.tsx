@@ -62,6 +62,13 @@ export default function CreateHero() {
     [app],
   );
 
+  const about = (
+    <div style={{ padding: '10px 12px' }}>
+      <div className="win-title">{t(race.name)} {t(CLASS_BY_ID[classId].name)}</div>
+      <div style={{ marginTop: 6, fontSize: 15 }}>{t(race.blurb)}</div>
+      <div style={{ marginTop: 4, fontSize: 15, color: 'var(--accent)' }}>✦ {t(race.perk)}</div>
+    </div>
+  );
   const preview = (
     <div className="win" style={{ overflow: 'hidden', padding: 0 }}>
       <HeroPreview app={app} look={look} theme="forest" w={wide ? 110 : 96} h={wide ? 74 : 60} scale={wide ? 4 : 4} />
@@ -183,7 +190,15 @@ export default function CreateHero() {
         </div>
       ) : (
         <div className="create-col">
-          {preview}
+          {/* phones: the hero stays pinned at the top while the choices scroll under it, so every pick shows */}
+          <div className="create-sticky">
+            <div className="win" style={{ overflow: 'hidden', padding: 0 }}>
+              <HeroPreview app={app} look={look} theme="forest" w={96} h={48} scale={3} />
+            </div>
+          </div>
+          <div className="win" style={{ padding: 0 }}>
+            {about}
+          </div>
           {options}
         </div>
       )}

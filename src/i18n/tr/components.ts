@@ -443,4 +443,6 @@ export const TR_COMPONENTS: Record<string, string> = {
   "The tip card now only shows right after a boss falls, a level up or a 7-day streak, at most once a month, and never after a missed quest.": "Bahşiş kartı artık yalnızca bir boss yenildiğinde, seviye atladığında ya da 7 günlük seride, ayda en fazla bir kez çıkıyor; kaçırılan bir görevden sonra asla.",
   "Already tipped? Tap “I already tipped 💛” and the tip cards stop for good, on all your devices.": "Zaten bahşiş verdin mi? “Zaten bahşiş verdim 💛”e dokun, bahşiş kartları tüm cihazlarında tamamen dursun.",
   "Options: “💛 Support Kaan” now sits at the top as one slim row; tap it for tips and feedback.": "Seçenekler: “💛 Kaan'ı destekle” artık en üstte ince bir satır; bahşiş ve geri bildirim için dokun.",
+  "See your hero while you make it": "Kahramanını yaparken gör",
+  "Fixed: on phones, making a hero, the preview scrolled away while you picked skin, hair or class. It now stays pinned at the top, so every pick shows right away.": "Düzeltildi: telefonda kahraman yaparken ten, saç ya da sınıf seçerken önizleme kayıp gidiyordu. Artık en üstte sabit kalıyor, her seçim hemen görünüyor.",
 };
