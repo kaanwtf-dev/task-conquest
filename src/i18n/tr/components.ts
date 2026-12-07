@@ -445,4 +445,9 @@ export const TR_COMPONENTS: Record<string, string> = {
   "Options: “💛 Support Kaan” now sits at the top as one slim row; tap it for tips and feedback.": "Seçenekler: “💛 Kaan'ı destekle” artık en üstte ince bir satır; bahşiş ve geri bildirim için dokun.",
   "See your hero while you make it": "Kahramanını yaparken gör",
   "Fixed: on phones, making a hero, the preview scrolled away while you picked skin, hair or class. It now stays pinned at the top, so every pick shows right away.": "Düzeltildi: telefonda kahraman yaparken ten, saç ya da sınıf seçerken önizleme kayıp gidiyordu. Artık en üstte sabit kalıyor, her seçim hemen görünüyor.",
+  "No more false “Overdue”": "Artık yanlış “Gecikti” yok",
+  "Fixed: a repeating quest that once had a due date kept saying “Overdue” forever, even right after you did it. Repeating quests now go by their countdown only.": "Düzeltildi: bir zamanlar son tarihi olan tekrarlanan bir görev, yaptıktan hemen sonra bile sonsuza dek “Gecikti” diyordu. Tekrarlanan görevler artık yalnızca geri sayımlarına bakıyor.",
+  "Fixed: on such a quest, “time is up” was hidden too.": "Düzeltildi: böyle bir görevde “süre doldu” da gizleniyordu.",
+  "Due dates now read like “Overdue Dec 1” instead of “2026-12-01”.": "Tarihler artık “2026-12-01” yerine “Gecikti 1 Ara” gibi okunuyor.",
+  "Checked: a new test plays every kind of quest through days of ticks, take-backs and clock changes and makes sure nothing done ever shows as late, flashes, or gets a missed alarm or charge.": "Kontrol edildi: yeni bir test her tür görevi günlerce işaretleme, geri alma ve saat değişimleriyle oynatıyor; yapılmış hiçbir şeyin geç görünmediğinden, yanıp sönmediğinden, kaçırıldı alarmı ya da kesinti almadığından emin oluyor.",
 };

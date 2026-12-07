@@ -140,6 +140,19 @@ export function byTimeOf(task: Task): number | null {
   return task.repeat.kind === 'daily' || task.repeat.kind === 'days' ? parseByTime(task.byTime) : null;
 }
 
+/**
+ * The "Due …" / "Overdue …" chip on a quest row: one-off quests only. On a repeating quest a due date only
+ * marked its first time (or is left over from before it repeated); its countdown says what counts now.
+ */
+export function dueChip(task: Pick<Task, 'repeat' | 'due'>, done: boolean, now: number, cfg: TimeCfg): { late: boolean; date: string } | null {
+  if (task.repeat.kind !== 'none' || typeof task.due !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(task.due)) return null;
+  return { late: !done && task.due < todayKeyOf(now, cfg), date: task.due };
+}
+const todayKeyOf = (now: number, cfg: TimeCfg) => {
+  const d = logicalDate(now, cfg);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 /** When a one-off quest is due: its exact deadline, or else the end of its due date's (logical) day. */
 export function deadlineOf(task: Task, cfg: TimeCfg): number | null {
   if (typeof task.deadline === 'number' && Number.isFinite(task.deadline)) return task.deadline;

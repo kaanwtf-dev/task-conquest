@@ -15,6 +15,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '2.13',
+    date: '2026-12-07',
+    title: tk('No more false “Overdue”'),
+    items: [
+      tk('Fixed: a repeating quest that once had a due date kept saying “Overdue” forever, even right after you did it. Repeating quests now go by their countdown only.'),
+      tk('Fixed: on such a quest, “time is up” was hidden too.'),
+      tk('Due dates now read like “Overdue Dec 1” instead of “2026-12-01”.'),
+      tk('Checked: a new test plays every kind of quest through days of ticks, take-backs and clock changes and makes sure nothing done ever shows as late, flashes, or gets a missed alarm or charge.'),
+    ],
+  },
+  {
     version: '2.12',
     date: '2026-12-06',
     title: tk('See your hero while you make it'),

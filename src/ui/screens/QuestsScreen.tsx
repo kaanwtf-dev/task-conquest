@@ -14,7 +14,7 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from '@dnd-kit/utilities';
 import { useStore, listTasks, visibleLists, LIST_TYPE_INFO, TODAY_ID, ALL_ID, TIMED_ID } from '../../state/store';
 import { timedQuests } from '../../state/timed';
-import { isActiveToday, isDone, msUntilReset, fmtDuration, repeatLabel, todayKey, lastDoneAt } from '../../core/time';
+import { isActiveToday, isDone, msUntilReset, fmtDuration, parseDateKey, repeatLabel, todayKey, lastDoneAt } from '../../core/time';
 import { DIFFICULTY } from '../../game/progression';
 import { iconFor } from '../../pixel/iconGen';
 import { AISLES } from '../../pixel/keywords';
@@ -27,7 +27,7 @@ import TaskEditSheet, { lastDoneLabel } from './TaskEditSheet';
 import BackupWarning, { useBackupDue } from '../components/BackupWarning';
 import { InstallCard } from '../components/InstallGuide';
 import { TipNudge } from '../components/Support';
-import { WARN_MS, deadlineIsMine, hasLimit, leftLabel, stakesOf, timeLeft, windowOf } from '../../game/deadlines';
+import { WARN_MS, deadlineIsMine, dueChip, hasLimit, leftLabel, stakesOf, timeLeft, windowOf } from '../../game/deadlines';
 import { todaySections } from '../../state/today';
 import { SNOOZE_REMINDER_MS, datedReminders, hasReminders, reminderState, reminderTimes } from '../../game/reminders';
 import BossBar from '../components/BossBar';
@@ -414,6 +414,7 @@ const TaskRowBody = memo(function TaskRowBody({ task, done, inactive, showList }
   const shared = useStore((s) => !!s.lists[task.listId]?.shared);
   const cfg = useStore((s) => s.settings);
   const supply = useStore((s) => s.lists[task.listId]?.type === 'supply');
+  const chip = dueChip(task, done, Date.now(), cfg);
   // when it was last done (stays after the period resets); not for groceries
   const last = supply ? null : lastDoneAt(task);
   const stakes = useStakes(task);
@@ -455,7 +456,7 @@ const TaskRowBody = memo(function TaskRowBody({ task, done, inactive, showList }
       <PxImg className="ticon" src={iconFor(task.title, task.icon)} size={32} />
       <div className="tmain">
         <div className="ttitle">{task.title}</div>
-        {(rl || task.due || inactive || task.qty || listName || task.notes || (shared && task.doneBy) || timed || !!task.misses || !!stakes || reminderTimes(task).length > 0 || datedReminders(task, cfg).length > 0 || last !== null) && (
+        {(rl || chip || inactive || task.qty || listName || task.notes || (shared && task.doneBy) || timed || !!task.misses || !!stakes || reminderTimes(task).length > 0 || datedReminders(task, cfg).length > 0 || last !== null) && (
           <div className="tmeta">
             {listName && <span className="tlist">{listName}</span>}
             {shared && done && task.doneBy && <span className="tlist">✓ {task.doneBy}</span>}
@@ -465,11 +466,11 @@ const TaskRowBody = memo(function TaskRowBody({ task, done, inactive, showList }
               </>
             )}
             {task.qty && <span>×{task.qty}</span>}
-            {task.due &&
-              (task.due < todayKey(Date.now(), useStore.getState().settings) && !done ? (
-                <span className="overdue">{t('Overdue {date}', { date: task.due })}</span>
+            {chip &&
+              (chip.late ? (
+                <span className="overdue">{t('Overdue {date}', { date: niceDate(chip.date) })}</span>
               ) : (
-                <span>{t('Due {date}', { date: task.due })}</span>
+                <span>{t('Due {date}', { date: niceDate(chip.date) })}</span>
               ))}
             {stakes && !done && <StakesChip stakes={stakes} />}
             {(hasReminders(task, cfg) || (task.repeat.kind === 'none' && (!!task.deadline || !!task.due))) && !done && <ReminderChip task={task} />}
@@ -486,6 +487,12 @@ const TaskRowBody = memo(function TaskRowBody({ task, done, inactive, showList }
     </>
   );
 });
+
+/** "Oct 23" (and the year when it is not this one) for a "2026-10-23" date key. */
+function niceDate(key: string): string {
+  const d = parseDateKey(key);
+  return d.toLocaleDateString(locale(), { month: 'short', day: 'numeric', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
+}
 
 /** What missing the quest costs, at a glance: "!!" must do (red), "!" flexible (amber). */
 /** "🔔 9:30 PM" (and, once it is time, "15 min later"). */
@@ -560,7 +567,7 @@ function TimeLeft({ task }: { task: Task }) {
   const soon = !late && end - now < WARN_MS;
   // a plain daily or weekly quest only says so when time is getting short (its bar shows the rest)
   if (!soon && !late && !hasLimit(task, cfg)) return null;
-  if (late && task.due && task.due < todayKey(now, cfg)) return null; // the "Overdue" chip says it already
+  if (late && dueChip(task, false, now, cfg)?.late) return null; // the "Overdue" chip says it already
   return (
     <span className={late || soon ? 'overdue' : ''}>
       ⏳ 
